@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Email Sender</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #eef2ff, #ffffff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    h2 {
+      text-align: center;
+      color: #2563eb;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      color: #374151;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .ok {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Send Email</h2>
+
+    <label>Receiver Email</label>
+    <input type="email" id="receiver_email" required />
+
+    <label>Subject</label>
+    <input type="text" id="subject" required />
+
+    <label>Body</label>
+    <textarea id="body_text" rows="5" required></textarea>
+
+    <button id="sendBtn">Send Email</button>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:4000/dev/send-email"; 
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const receiver_email = document.getElementById("receiver_email").value;
+      const subject = document.getElementById("subject").value;
+      const body_text = document.getElementById("body_text").value;
+
+      const statusDiv = document.getElementById("status");
+      statusDiv.textContent = "Sending...";
+      statusDiv.className = "status";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ receiver_email, subject, body_text })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          statusDiv.textContent = "✅ " + data.message;
+          statusDiv.className = "status ok";
+          if (data.previewUrl) {
+            const a = document.createElement("a");
+            a.href = data.previewUrl;
+            a.target = "_blank";
+            a.textContent = "Open Preview";
+            statusDiv.appendChild(document.createElement("br"));
+            statusDiv.appendChild(a);
+          }
+        } else {
+          statusDiv.textContent = "❌ " + (data.error || "Failed");
+          statusDiv.className = "status err";
+        }
+      } catch (err) {
+        statusDiv.textContent = "❌ " + err.message;
+        statusDiv.className = "status err";
+      }
+    });
+  </script>
+</body>
+</html>

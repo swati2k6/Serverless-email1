@@ -1,0 +1,29 @@
+service: email-service
+
+provider:
+  name: aws
+  runtime: python3.9   
+  region: us-east-1
+
+  environment:
+    USE_ETHEREAL: "${env:USE_ETHEREAL}"
+    SMTP_HOST: "${env:SMTP_HOST}"
+    SMTP_PORT: "${env:SMTP_PORT}"
+    SMTP_USER: "${env:SMTP_USER}"
+    SMTP_PASS: "${env:SMTP_PASS}"
+    SENDER_NAME: "${env:SENDER_NAME}"
+    SENDER_EMAIL: "${env:SENDER_EMAIL}"
+
+plugins:
+  - serverless-dotenv-plugin
+  - serverless-offline
+
+functions:
+  sendEmail:
+    handler: handler.send_email
+    timeout: 50
+    events:
+      - http:
+          path: send-email
+          method: post
+          cors: true
